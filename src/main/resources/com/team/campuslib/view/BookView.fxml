@@ -9,6 +9,8 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 
+<?import javafx.scene.control.Button?>
+
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.team.campuslib.controller.BookController"
@@ -26,6 +28,12 @@
     </VBox>
 
     <VBox styleClass="card" spacing="15">
+        <Button fx:id="addBookButton"
+                text="+ Add Book"
+                styleClass="primary-button"
+                disable="true"
+                visible="false"
+                managed="false"/>
         <HBox spacing="12" alignment="CENTER_LEFT">
             <TextField fx:id="searchField"
                        promptText="Search books..."
@@ -61,7 +69,7 @@
 
                 <TableColumn fx:id="actionsColumn"
                              text="Actions"
-                             prefWidth="140"/>
+                             prefWidth="190"/>
             </columns>
 
             <placeholder>
