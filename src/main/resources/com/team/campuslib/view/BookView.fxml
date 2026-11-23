@@ -5,6 +5,10 @@
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.VBox?>
 
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.team.campuslib.controller.BookController"
@@ -22,6 +26,14 @@
     </VBox>
 
     <VBox styleClass="card" spacing="15">
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <TextField fx:id="searchField"
+                       promptText="Search books..."
+                       HBox.hgrow="ALWAYS"/>
+
+            <ComboBox fx:id="searchTypeComboBox"
+                      prefWidth="160"/>
+        </HBox>
         <TableView fx:id="booksTable"
                    prefHeight="420"
                    maxWidth="Infinity">

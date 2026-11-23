@@ -8,11 +8,22 @@ import javafx.fxml.FXML;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 
+import java.util.Locale;
+
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.TextField;
+
 import com.team.campuslib.controller.preview.BookPreviewRow;
 
 import java.util.List;
 
 public class BookController {
+
+    @FXML
+    private TextField searchField;
+
+    @FXML
+    private ComboBox<String> searchTypeComboBox;
 
     @FXML
     private TableView<BookPreviewRow> booksTable;
@@ -35,9 +46,24 @@ public class BookController {
     @FXML
     private TableColumn<BookPreviewRow, Void> actionsColumn;
 
+
     @FXML
     private void initialize() {
         configureTableColumns();
+
+        searchTypeComboBox.getItems().setAll(
+                "Title", "Author", "ISBN", "Category"
+        );
+        searchTypeComboBox.setValue("Title");
+
+        searchField.textProperty().addListener(
+                (observable, oldValue, newValue) -> refreshBooks()
+        );
+
+        searchTypeComboBox.valueProperty().addListener(
+                (observable, oldValue, newValue) -> refreshBooks()
+        );
+
         refreshBooks();
     }
 
@@ -136,9 +162,34 @@ public class BookController {
     }
 
     private void refreshBooks() {
-        ObservableList<BookPreviewRow> books =
-                FXCollections.observableArrayList(loadSampleBooks());
+        String query = searchField.getText() == null
+                ? ""
+                : searchField.getText().trim().toLowerCase(Locale.ROOT);
 
-        booksTable.setItems(books);
+        String selectedField = searchTypeComboBox.getValue();
+
+        List<BookPreviewRow> matchingBooks = loadSampleBooks().stream()
+                .filter(book -> {
+                    if (query.isBlank()) {
+                        return true;
+                    }
+
+                    String value = switch (
+                            selectedField == null ? "Title" : selectedField
+                            ) {
+                        case "Author" -> book.author();
+                        case "ISBN" -> book.isbn();
+                        case "Category" -> book.category();
+                        default -> book.title();
+                    };
+
+                    return value != null
+                            && value.toLowerCase(Locale.ROOT).contains(query);
+                })
+                .toList();
+
+        booksTable.setItems(
+                FXCollections.observableArrayList(matchingBooks)
+        );
     }
 }
