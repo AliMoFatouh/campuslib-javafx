@@ -1,32 +1,36 @@
 package com.team.campuslib.controller;
 
+import com.team.campuslib.model.Book;
+import com.team.campuslib.service.BookService;
+
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-
-import java.util.Locale;
-
-import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.TableCell;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.TextField;
-
-import com.team.campuslib.controller.preview.BookPreviewRow;
-
 import java.util.List;
+import java.util.Locale;
 
 public class BookController {
+
+    private final BookService bookService = new BookService();
 
     @FXML
     private Button addBookButton;
 
     private String demoRole;
+
+    private Node defaultPlaceholder;
 
     @FXML
     private TextField searchField;
@@ -35,29 +39,30 @@ public class BookController {
     private ComboBox<String> searchTypeComboBox;
 
     @FXML
-    private TableView<BookPreviewRow> booksTable;
+    private TableView<Book> booksTable;
 
     @FXML
-    private TableColumn<BookPreviewRow, String> titleColumn;
+    private TableColumn<Book, String> titleColumn;
 
     @FXML
-    private TableColumn<BookPreviewRow, String> authorColumn;
+    private TableColumn<Book, String> authorColumn;
 
     @FXML
-    private TableColumn<BookPreviewRow, String> isbnColumn;
+    private TableColumn<Book, String> isbnColumn;
 
     @FXML
-    private TableColumn<BookPreviewRow, String> categoryColumn;
+    private TableColumn<Book, String> categoryColumn;
 
     @FXML
-    private TableColumn<BookPreviewRow, Number> availableCopiesColumn;
+    private TableColumn<Book, Number> availableCopiesColumn;
 
     @FXML
-    private TableColumn<BookPreviewRow, Void> actionsColumn;
-
+    private TableColumn<Book, Void> actionsColumn;
 
     @FXML
     private void initialize() {
+        defaultPlaceholder = booksTable.getPlaceholder();
+
         configureTableColumns();
 
         searchTypeComboBox.getItems().setAll(
@@ -76,7 +81,6 @@ public class BookController {
         refreshBooks();
     }
 
-
     public void configureDemoRole(String role) {
         if (!"ADMIN".equals(role) && !"STUDENT".equals(role)) {
             throw new IllegalArgumentException("Unsupported demo role");
@@ -94,13 +98,11 @@ public class BookController {
         booksTable.refresh();
     }
 
-
-
     private void configureActionCells() {
         actionsColumn.setSortable(false);
 
         actionsColumn.setCellFactory(column ->
-                new TableCell<BookPreviewRow, Void>() {
+                new TableCell<Book, Void>() {
 
                     private final Button editButton =
                             createPreviewButton("Edit", "secondary-button");
@@ -152,102 +154,40 @@ public class BookController {
                 "table-action-button"
         );
 
-        // Preview only: no operation is available before service integration.
+        // Actions stay disabled until Login is connected to the session.
         button.setDisable(true);
 
         return button;
     }
 
-
-
     private void configureTableColumns() {
         titleColumn.setCellValueFactory(
                 cellData -> new SimpleStringProperty(
-                        cellData.getValue().title()
+                        cellData.getValue().getTitle()
                 )
         );
 
         authorColumn.setCellValueFactory(
                 cellData -> new SimpleStringProperty(
-                        cellData.getValue().author()
+                        cellData.getValue().getAuthor()
                 )
         );
 
         isbnColumn.setCellValueFactory(
                 cellData -> new SimpleStringProperty(
-                        cellData.getValue().isbn()
+                        cellData.getValue().getIsbn()
                 )
         );
 
         categoryColumn.setCellValueFactory(
                 cellData -> new SimpleStringProperty(
-                        cellData.getValue().category()
+                        cellData.getValue().getCategory()
                 )
         );
 
         availableCopiesColumn.setCellValueFactory(
                 cellData -> new SimpleIntegerProperty(
-                        cellData.getValue().availableCopies()
-                )
-        );
-
-    }
-
-    /**
-     * Temporary frontend-only sample data.
-     *
-     * TODO: Replace this sample loader with the approved BookService
-     * data contract during backend integration.
-     */
-    private List<BookPreviewRow> loadSampleBooks() {
-        return List.of(
-                new BookPreviewRow(
-                        1,
-                        "Clean Code",
-                        "Robert C. Martin",
-                        "9780132350884",
-                        "Programming",
-                        3
-                ),
-                new BookPreviewRow(
-                        2,
-                        "Effective Java",
-                        "Joshua Bloch",
-                        "9780134685991",
-                        "Programming",
-                        2
-                ),
-                new BookPreviewRow(
-                        3,
-                        "Introduction to Algorithms",
-                        "Thomas H. Cormen",
-                        "9780262046305",
-                        "Computer Science",
-                        1
-                ),
-                new BookPreviewRow(
-                        4,
-                        "The Pragmatic Programmer",
-                        "David Thomas",
-                        "9780135957059",
-                        "Software Engineering",
-                        4
-                ),
-                new BookPreviewRow(
-                        5,
-                        "Design Patterns",
-                        "Erich Gamma",
-                        "9780201633610",
-                        "Software Engineering",
-                        0
-                ),
-                new BookPreviewRow(
-                        6,
-                        "The Art of Statistics",
-                        "David Spiegelhalter",
-                        "9781541618510",
-                        "Mathematics",
-                        2
+                        cellData.getValue().getAvailableCopies()
                 )
         );
     }
@@ -255,32 +195,25 @@ public class BookController {
     private void refreshBooks() {
         String query = searchField.getText() == null
                 ? ""
-                : searchField.getText().trim().toLowerCase(Locale.ROOT);
+                : searchField.getText().trim();
 
-        String selectedField = searchTypeComboBox.getValue();
+        String selectedType = searchTypeComboBox.getValue() == null
+                ? "Title"
+                : searchTypeComboBox.getValue();
 
-        List<BookPreviewRow> matchingBooks = loadSampleBooks().stream()
-                .filter(book -> {
-                    if (query.isBlank()) {
-                        return true;
-                    }
+        try {
+            List<Book> books = query.isBlank()
+                    ? bookService.getAllBooks()
+                    : bookService.searchBooks(
+                    selectedType.toLowerCase(Locale.ROOT), query);
 
-                    String value = switch (
-                            selectedField == null ? "Title" : selectedField
-                            ) {
-                        case "Author" -> book.author();
-                        case "ISBN" -> book.isbn();
-                        case "Category" -> book.category();
-                        default -> book.title();
-                    };
+            booksTable.setItems(FXCollections.observableArrayList(books));
+            booksTable.setPlaceholder(defaultPlaceholder);
 
-                    return value != null
-                            && value.toLowerCase(Locale.ROOT).contains(query);
-                })
-                .toList();
-
-        booksTable.setItems(
-                FXCollections.observableArrayList(matchingBooks)
-        );
+        } catch (RuntimeException exception) {
+            exception.printStackTrace();
+            booksTable.setItems(FXCollections.observableArrayList());
+            booksTable.setPlaceholder(new Label("Unable to load books."));
+        }
     }
 }
