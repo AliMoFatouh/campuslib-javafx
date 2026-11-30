@@ -55,6 +55,11 @@ public class AuthService {
                     "Password must be at least 6 characters.");
         }
 
+        if (memberId == null) {
+            throw new IllegalArgumentException(
+                    "A student account must be linked to a member.");
+        }
+
         String hash = BCrypt.hashpw(password, BCrypt.gensalt());
 
         Transactions.write(em -> {
