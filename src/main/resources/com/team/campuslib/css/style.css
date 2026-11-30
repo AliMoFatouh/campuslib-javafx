@@ -284,3 +284,39 @@
     -fx-background-color: #FFFFFF;
     -fx-spacing: 12;
 }
+
+
+/* Compact actions inside table rows */
+
+.table-action-button {
+    -fx-min-height: 24;
+    -fx-pref-height: 24;
+    -fx-max-height: 24;
+    -fx-padding: 2 8 2 8;
+    -fx-font-size: 12px;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+}
+
+/* Keep preview controls visibly disabled but readable. */
+
+.table-action-button.secondary-button:disabled {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0;
+    -fx-text-fill: #64748B;
+    -fx-opacity: 0.65;
+}
+
+.table-action-button.danger-button:disabled {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0;
+    -fx-text-fill: #DC2626;
+    -fx-opacity: 0.65;
+}
+
+.table-action-button.primary-button:disabled {
+    -fx-background-color: #EFF6FF;
+    -fx-border-color: #E2E8F0;
+    -fx-text-fill: #1D4ED8;
+    -fx-opacity: 0.65;
+}

@@ -3,6 +3,7 @@ package com.team.campuslib.controller;
 import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
+import com.team.campuslib.service.AuthService;
 
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -36,6 +37,7 @@ public class MainController {
 
     private String demoUsername;
     private String demoRole;
+    private final AuthService authService = new AuthService();
 
     public void configureDemoUser(String username, String role)
             throws IOException {
@@ -86,6 +88,8 @@ public class MainController {
     @FXML
     private void handleLogout() {
         try {
+            authService.logout();
+
             FXMLLoader loader = new FXMLLoader(
                     Objects.requireNonNull(
                             getClass().getResource(
@@ -98,8 +102,6 @@ public class MainController {
 
             contentArea.getScene().setRoot(loginRoot);
 
-            // TODO: Replace temporary demo logout with
-            // AuthService.logout() after backend integration.
             demoUsername = null;
             demoRole = null;
 
@@ -129,10 +131,13 @@ public class MainController {
 
         Parent page = loader.load();
 
-       Object pageController = loader.getController();
-       if (pageController instanceof BookTableController books) {
-           books.setAdmin("ADMIN".equals(demoRole));
-       }
+        if ("BookView.fxml".equals(filename)) {
+            BookController bookController = loader.getController();
+            bookController.configureDemoRole(demoRole);
+        }
+
+
+
 
         if ("DashboardView.fxml".equals(filename)) {
             Label dashboardTitle =

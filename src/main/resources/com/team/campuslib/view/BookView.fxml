@@ -1,52 +1,133 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox fx:id="root" xmlns="http://javafx.com/javafx/21"
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+
+<?import javafx.scene.control.Button?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.team.campuslib.controller.BookTableController"
+      fx:controller="com.team.campuslib.controller.BookController"
       spacing="20">
 
     <VBox styleClass="page-header">
-        <Label text="Books" styleClass="page-title"/>
+        <Label text="Books"
+               styleClass="page-title"/>
+
         <Label text="Browse the CampusLib book catalog."
+               styleClass="page-subtitle"/>
+
+        <Label text="Browse the books stored in the CampusLib database."
                styleClass="page-subtitle"/>
     </VBox>
 
-    <VBox styleClass="card" spacing="12">
-        <HBox spacing="10">
-            <ComboBox fx:id="searchTypeBox"/>
-            <TextField fx:id="searchField" promptText="Search books"
+    <VBox styleClass="card" spacing="15">
+        <Button fx:id="addBookButton"
+                text="+ Add Book"
+                styleClass="primary-button"
+                disable="true"
+                visible="false"
+                managed="false"/>
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <TextField fx:id="searchField"
+                       promptText="Search books..."
                        HBox.hgrow="ALWAYS"/>
-            <Button text="Search" onAction="#handleSearch"/>
-            <Button text="Clear" onAction="#handleClear"/>
+
+            <ComboBox fx:id="searchTypeComboBox"
+                      prefWidth="160"/>
         </HBox>
+        <TableView fx:id="booksTable"
+                   prefHeight="420"
+                   maxWidth="Infinity">
 
-        <HBox spacing="10">
-            <Button fx:id="addButton" text="Add" onAction="#handleAdd"/>
-            <Button fx:id="editButton" text="Edit" onAction="#handleEdit"/>
-            <Button fx:id="deleteButton" text="Delete"
-                    onAction="#handleDelete"/>
-        </HBox>
-
-        <Label fx:id="messageLabel" wrapText="true"/>
-
-        <TableView fx:id="bookTable" prefHeight="420">
             <columns>
-                <TableColumn fx:id="titleColumn" text="Title" prefWidth="260"/>
-                <TableColumn fx:id="authorColumn" text="Author" prefWidth="180"/>
-                <TableColumn fx:id="isbnColumn" text="ISBN" prefWidth="140"/>
-                <TableColumn fx:id="categoryColumn" text="Category" prefWidth="130"/>
-                <TableColumn fx:id="totalColumn" text="Total" prefWidth="70"/>
-                <TableColumn fx:id="availableColumn" text="Available" prefWidth="90"/>
+                <TableColumn fx:id="titleColumn"
+                             text="Title"
+                             prefWidth="220"/>
+
+                <TableColumn fx:id="authorColumn"
+                             text="Author"
+                             prefWidth="180"/>
+
+                <TableColumn fx:id="isbnColumn"
+                             text="ISBN"
+                             prefWidth="160"/>
+
+                <TableColumn fx:id="categoryColumn"
+                             text="Category"
+                             prefWidth="160"/>
+
+                <TableColumn fx:id="availableCopiesColumn"
+                             text="Available Copies"
+                             prefWidth="140"/>
+
+                <TableColumn fx:id="actionsColumn"
+                             text="Actions"
+                             prefWidth="190"/>
             </columns>
+
+            <placeholder>
+                <Label text="No books found."
+                       styleClass="empty-state"/>
+            </placeholder>
         </TableView>
+
+        <Label text="Browse the books stored in the CampusLib database."
+               styleClass="page-subtitle"
+               wrapText="true"/>
     </VBox>
 </VBox>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!--<?xml version="1.0" encoding="UTF-8"?>-->
+
+<!--<?import javafx.scene.control.Label?>-->
+<!--<?import javafx.scene.layout.VBox?>-->
+
+<!--<VBox xmlns="http://javafx.com/javafx/21"-->
+<!--      xmlns:fx="http://javafx.com/fxml/1"-->
+<!--      spacing="20">-->
+
+<!--    <VBox styleClass="page-header">-->
+<!--        <Label text="Books"-->
+<!--               styleClass="page-title"/>-->
+
+<!--        <Label text="Browse the CampusLib book catalog."-->
+<!--               styleClass="page-subtitle"/>-->
+<!--    </VBox>-->
+
+<!--    &lt;!&ndash; TODO: Replace this placeholder with the approved Books-->
+<!--         layout and BookService data after backend integration. &ndash;&gt;-->
+<!--    <VBox styleClass="card">-->
+<!--        <Label text="No books found."-->
+<!--               styleClass="empty-state"-->
+<!--               maxWidth="Infinity"/>-->
+
+<!--        <Label text="Book catalog integration is not available in this preview."-->
+<!--               styleClass="page-subtitle"-->
+<!--               wrapText="true"/>-->
+<!--    </VBox>-->
+<!--</VBox>-->
