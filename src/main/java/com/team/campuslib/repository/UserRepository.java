@@ -26,6 +26,17 @@ public class UserRepository {
         return result.stream().findFirst();
     }
 
+    public boolean existsByMemberId(Long memberId) {
+        Long count = entityManager
+                .createQuery(
+                        "SELECT COUNT(u) FROM User u WHERE u.memberId = :memberId",
+                        Long.class)
+                .setParameter("memberId", memberId)
+                .getSingleResult();
+
+        return count > 0;
+    }
+
     public long count() {
         return entityManager
                 .createQuery("SELECT COUNT(u) FROM User u", Long.class)
