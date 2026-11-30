@@ -21,9 +21,21 @@ import javafx.scene.layout.HBox;
 import java.util.List;
 import java.util.Locale;
 
+import com.team.campuslib.model.User;
+import com.team.campuslib.service.LoanService;
+import com.team.campuslib.util.SessionManager;
+
+import javafx.scene.control.Alert;
+
+
+
+
+
 public class BookController {
 
     private final BookService bookService = new BookService();
+
+    private final LoanService loanService = new LoanService();
 
     @FXML
     private Button addBookButton;
@@ -118,6 +130,17 @@ public class BookController {
                     {
                         actionButtons.setAlignment(Pos.CENTER_LEFT);
                         setAlignment(Pos.CENTER_LEFT);
+
+                        borrowButton.setDisable(false);
+                        borrowButton.setOnAction(event -> {
+                            Book book = getTableRow() == null
+                                    ? null
+                                    : getTableRow().getItem();
+
+                            if (book != null) {
+                                handleBorrow(book);
+                            }
+                        });
                     }
 
                     @Override
@@ -137,6 +160,14 @@ public class BookController {
                                     editButton, deleteButton
                             );
                         } else if ("STUDENT".equals(demoRole)) {
+                            Book book = getTableRow() == null
+                                    ? null
+                                    : getTableRow().getItem();
+
+                            borrowButton.setDisable(
+                                    book == null
+                                            || book.getAvailableCopies() <= 0);
+
                             actionButtons.getChildren().setAll(borrowButton);
                         }
 
@@ -191,6 +222,41 @@ public class BookController {
                 )
         );
     }
+
+
+    private void handleBorrow(Book book) {
+        User user = SessionManager.getInstance().getCurrentUser();
+
+        if (user == null || user.getMemberId() == null) {
+            showAlert(Alert.AlertType.WARNING,
+                    "Your account is not linked to a library member.");
+            return;
+        }
+
+        try {
+            loanService.borrowBook(book.getId(), user.getMemberId());
+            refreshBooks();
+            showAlert(Alert.AlertType.INFORMATION,
+                    "You borrowed \"" + book.getTitle()
+                            + "\". Please return it within 14 days.");
+        } catch (IllegalArgumentException | IllegalStateException exception) {
+            showAlert(Alert.AlertType.WARNING, exception.getMessage());
+        } catch (RuntimeException exception) {
+            exception.printStackTrace();
+            showAlert(Alert.AlertType.ERROR,
+                    "Unable to borrow this book. Please try again.");
+        }
+    }
+
+    private void showAlert(Alert.AlertType type, String message) {
+        Alert alert = new Alert(type, message);
+        alert.setHeaderText(null);
+        alert.initOwner(booksTable.getScene().getWindow());
+        alert.showAndWait();
+    }
+
+
+
 
     private void refreshBooks() {
         String query = searchField.getText() == null

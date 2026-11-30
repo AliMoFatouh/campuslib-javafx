@@ -23,7 +23,7 @@
         <Label text="Browse the CampusLib book catalog."
                styleClass="page-subtitle"/>
 
-        <Label text="Catalogue preview — Browse the books stored in the CampusLib database."
+        <Label text="Browse the books stored in the CampusLib database."
                styleClass="page-subtitle"/>
     </VBox>
 
