@@ -129,6 +129,14 @@ public class MainController {
 
         Parent page = loader.load();
 
+        if ("BookView.fxml".equals(filename)) {
+            BookController bookController = loader.getController();
+            bookController.configureDemoRole(demoRole);
+        }
+
+
+
+
         if ("DashboardView.fxml".equals(filename)) {
             Label dashboardTitle =
                     (Label) loader.getNamespace().get("dashboardTitle");
