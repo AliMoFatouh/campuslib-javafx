@@ -111,6 +111,7 @@ public class LoanController {
                         handleReturn(loan);
                     }
                 });
+
             }
 
             @Override
@@ -135,12 +136,19 @@ public class LoanController {
                 setGraphic(canReturn ? returnButton : null);
             }
         });
+        loadLoans();
     }
 
     public void loadLoans() {
         User user = SessionManager.getInstance().getCurrentUser();
 
-        boolean isAdmin = "ADMIN".equals(user.getRole().name());
+        if (user == null) {
+            loansTable.setItems(FXCollections.observableArrayList());
+            infoLabel.setText("Please log in to view loans.");
+            return;
+        }
+
+        boolean isAdmin = user.getRole() == Role.ADMIN;
 
         pageTitle.setText(isAdmin ? "Loans" : "My Loans");
 
