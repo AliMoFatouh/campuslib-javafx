@@ -7,7 +7,7 @@ public final class SessionManager {
 
     private static final SessionManager INSTANCE = new SessionManager();
 
-    private User currentUser;
+    private volatile User currentUser;
 
     private SessionManager() {
     }
