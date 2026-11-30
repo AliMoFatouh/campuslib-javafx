@@ -3,6 +3,9 @@ package com.team.campuslib.controller;
 import java.io.IOException;
 import java.util.Objects;
 
+import com.team.campuslib.model.User;
+import com.team.campuslib.service.AuthService;
+
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -12,6 +15,8 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 
 public class LoginController {
+
+    private final AuthService authService = new AuthService();
 
     @FXML
     private TextField usernameField;
@@ -43,19 +48,18 @@ public class LoginController {
             return;
         }
 
-        // TODO: Replace temporary demo checks with AuthService.login()
-        // after backend integration.
-        String role;
+        User user;
 
-        if ("admin".equals(username) && "admin123".equals(password)) {
-            role = "ADMIN";
-        } else if ("student".equals(username)
-                && "student123".equals(password)) {
-            role = "STUDENT";
-        } else {
+        try {
+            user = authService.login(username, password);
+        } catch (IllegalArgumentException exception) {
             passwordField.clear();
-            showError("Invalid username or password.");
+            showError(exception.getMessage());
             passwordField.requestFocus();
+            return;
+        } catch (RuntimeException exception) {
+            exception.printStackTrace();
+            showError("Unable to sign in. Please try again.");
             return;
         }
 
@@ -71,7 +75,8 @@ public class LoginController {
             Parent mainRoot = loader.load();
 
             MainController controller = loader.getController();
-            controller.configureDemoUser(username, role);
+            controller.configureDemoUser(
+                    user.getUsername(), user.getRole().name());
 
             Scene scene = usernameField.getScene();
 
@@ -80,6 +85,7 @@ public class LoginController {
 
         } catch (IOException | RuntimeException exception) {
             exception.printStackTrace();
+            authService.logout();
             showError("Unable to open CampusLib. Please try again.");
         }
     }
