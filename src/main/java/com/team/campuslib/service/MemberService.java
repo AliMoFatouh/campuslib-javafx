@@ -133,6 +133,13 @@ public class MemberService {
                                 + "Deactivate the member instead.");
             }
 
+            if (RepositoryFactory.createUserRepository(em)
+                    .existsByMemberId(id)) {
+                throw new IllegalStateException(
+                        "This member is linked to a user account and cannot be deleted. "
+                                + "Deactivate the member instead.");
+            }
+
             repository.deleteById(id);
             return null;
         });
