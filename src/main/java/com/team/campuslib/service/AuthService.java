@@ -92,4 +92,75 @@ public class AuthService {
             return null;
         });
     }
+
+    public User createUser(String username, String password, Role role, Long memberId) {
+        SessionManager.getInstance().requireAdmin();
+
+        String name = username == null ? "" : username.trim();
+
+        if (name.length() < 3) {
+            throw new IllegalArgumentException(
+                    "Username must be at least 3 characters.");
+        }
+
+        if (password == null || password.length() < 6) {
+            throw new IllegalArgumentException(
+                    "Password must be at least 6 characters.");
+        }
+
+        if (role == null) {
+            throw new IllegalArgumentException("Role is required.");
+        }
+
+        String hash = BCrypt.hashpw(password, BCrypt.gensalt());
+
+        return Transactions.write(em -> {
+            UserRepository users = RepositoryFactory.createUserRepository(em);
+
+            if (users.findByUsername(name).isPresent()) {
+                throw new IllegalArgumentException(
+                        "This username is already taken.");
+            }
+
+            if (role == Role.ADMIN) {
+                if (memberId != null) {
+                    throw new IllegalArgumentException(
+                            "Admin accounts cannot be linked to a member.");
+                }
+
+                User admin = new User(name, hash, Role.ADMIN);
+                users.save(admin);
+                return admin;
+            }
+
+            if (role == Role.STUDENT) {
+                if (memberId == null) {
+                    throw new IllegalArgumentException(
+                            "A student account must be linked to a member.");
+                }
+
+                Member member = RepositoryFactory.createMemberRepository(em)
+                        .findById(memberId)
+                        .orElseThrow(() -> new IllegalArgumentException(
+                                "Member not found with ID: " + memberId));
+
+                if (!member.isActive()) {
+                    throw new IllegalArgumentException(
+                            "Cannot register a student for an inactive member.");
+                }
+
+                if (users.existsByMemberId(memberId)) {
+                    throw new IllegalArgumentException(
+                            "This member already has a user account.");
+                }
+
+                User student = new User(name, hash, Role.STUDENT);
+                student.setMemberId(memberId);
+                users.save(student);
+                return student;
+            }
+
+            throw new IllegalArgumentException("Unsupported role.");
+        });
+    }
 }

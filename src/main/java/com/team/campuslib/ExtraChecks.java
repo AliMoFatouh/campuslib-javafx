@@ -7,6 +7,7 @@ import com.team.campuslib.observer.DataChangePublisher;
 import com.team.campuslib.observer.DataChangeType;
 import com.team.campuslib.service.AuthService;
 import com.team.campuslib.model.Member;
+import com.team.campuslib.model.User;
 import com.team.campuslib.service.BookService;
 import com.team.campuslib.service.MemberService;
 import com.team.campuslib.util.DatabaseManager;
@@ -42,6 +43,8 @@ public class ExtraChecks {
         BookService books = new BookService();
         String tag = String.valueOf(System.nanoTime());
         String username = "stu" + tag;
+        String adminUsername = "adm" + tag;
+        String studentUsername = "newstu" + tag;
 
         List<DataChangeType> events = new ArrayList<>();
 
@@ -50,6 +53,10 @@ public class ExtraChecks {
                "Extra Checks Member",
                "extra" + tag + "@campuslib.test",
                "0000000000");
+        Member studentMember = new Member(
+                "Extra Checks Student Member",
+                "studentmember" + tag + "@campuslib.test",
+                "0000000000");
 
           auth.login("admin", "admin123");
           members.addMember(testMember);
@@ -79,18 +86,39 @@ public class ExtraChecks {
                    () -> auth.registerStudent(username, "secret1", testMember.getId()));
            expectError("short password rejected",
                    () -> auth.registerStudent("another" + tag, "123", testMember.getId()));
-            System.out.println("\nALL EXTRA CHECKS PASSED!");
+            auth.login("admin", "admin123");
+
+          User createdAdmin = auth.createUser(
+                  adminUsername, "adminpass", Role.ADMIN, null);
+          check("admin user created",
+                  createdAdmin.getRole() == Role.ADMIN);
+          members.addMember(studentMember);
+
+          User createdStudent = auth.createUser(
+                  studentUsername, "studentpass", Role.STUDENT,
+                  studentMember.getId());
+          check("student user created",
+                  createdStudent.getRole() == Role.STUDENT);
+
+          expectError("admin cannot be linked to a member",
+                  () -> auth.createUser(
+                          "badadmin" + tag, "adminpass", Role.ADMIN,
+                          studentMember.getId()));
+
+          System.out.println("\nALL EXTRA CHECKS PASSED!");
 
         } finally {
             DataChangePublisher.getInstance().unsubscribe(listener);
             Transactions.write(em -> {
-                em.createQuery("DELETE FROM User u WHERE u.username = :n")
-                        .setParameter("n", username)
-                        .executeUpdate();
-                return null;
-            });
-          auth.login("admin", "admin123");
-           members.deleteMember(testMember.getId());
+               em.createQuery("DELETE FROM User u WHERE u.username IN :names")
+                       .setParameter("names", List.of(
+                               username, adminUsername, studentUsername))
+                       .executeUpdate();
+               return null;
+           });
+         auth.login("admin", "admin123");
+          members.deleteMember(testMember.getId());
+          members.deleteMember(studentMember.getId());
             DatabaseManager.getInstance().shutdown();
         }
     }
