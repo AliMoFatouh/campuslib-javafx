@@ -45,6 +45,7 @@ public class ExtraChecks {
         String username = "stu" + tag;
         String adminUsername = "adm" + tag;
         String studentUsername = "newstu" + tag;
+        String signupUsername = "signup" + tag;
 
         List<DataChangeType> events = new ArrayList<>();
 
@@ -105,6 +106,16 @@ public class ExtraChecks {
                           "badadmin" + tag, "adminpass", Role.ADMIN,
                           studentMember.getId()));
 
+          User signedUpStudent = auth.signUp(
+                  "Signup Member " + tag,
+                  "signup" + tag + "@campuslib.test",
+                  "0000000000",
+                  signupUsername,
+                  "secret1");
+
+          check("public signup creates student account",
+                  signedUpStudent.getRole() == Role.STUDENT);
+
           System.out.println("\nALL EXTRA CHECKS PASSED!");
 
         } finally {
@@ -112,13 +123,23 @@ public class ExtraChecks {
             Transactions.write(em -> {
                em.createQuery("DELETE FROM User u WHERE u.username IN :names")
                        .setParameter("names", List.of(
-                               username, adminUsername, studentUsername))
+                               username, adminUsername, studentUsername,
+                               signupUsername))
                        .executeUpdate();
                return null;
            });
          auth.login("admin", "admin123");
           members.deleteMember(testMember.getId());
           members.deleteMember(studentMember.getId());
+          Transactions.write(em -> {
+              em.createQuery(
+                      "DELETE FROM Member m WHERE m.email = :email")
+                      .setParameter(
+                              "email",
+                              "signup" + tag + "@campuslib.test")
+                      .executeUpdate();
+              return null;
+          });
             DatabaseManager.getInstance().shutdown();
         }
     }

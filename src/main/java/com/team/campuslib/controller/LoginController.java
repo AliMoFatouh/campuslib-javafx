@@ -101,4 +101,19 @@ public class LoginController {
         errorLabel.setVisible(false);
         errorLabel.setManaged(false);
     }
+
+    @FXML
+    private void handleShowSignUp() throws IOException {
+        FXMLLoader loader = new FXMLLoader(
+                Objects.requireNonNull(
+                        getClass().getResource(
+                                "/com/team/campuslib/view/SignUpView.fxml"),
+                        "SignUpView.fxml not found"
+                )
+        );
+
+        Parent signUpRoot = loader.load();
+        Scene scene = usernameField.getScene();
+        scene.setRoot(signUpRoot);
+    }
 }
