@@ -1,29 +1,80 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.team.campuslib.controller.MemberController"
       spacing="20">
 
-    <VBox styleClass="page-header">
-        <Label text="Members"
-               styleClass="page-title"/>
+   <VBox styleClass="page-header">
+       <Label text="Members"
+              styleClass="page-title"/>
 
-        <Label text="Manage library members."
-               styleClass="page-subtitle"/>
-    </VBox>
+       <Label text="Manage library members and student accounts."
+              styleClass="page-subtitle"/>
+   </VBox>
 
-    <!-- TODO: Replace this placeholder with the approved Members
-         layout and MemberService data after backend integration. -->
-    <VBox styleClass="card">
-        <Label text="No members found."
-               styleClass="empty-state"
-               maxWidth="Infinity"/>
+   <VBox styleClass="card"
+         spacing="15">
 
-        <Label text="Member management is not available in this preview."
-               styleClass="page-subtitle"
-               wrapText="true"/>
-    </VBox>
+       <Label text="Register student account"
+              styleClass="page-title"/>
+
+       <VBox styleClass="form-field">
+           <Label text="Username"
+                  styleClass="form-label"/>
+
+           <TextField fx:id="usernameField"
+                      styleClass="input-field"
+                      promptText="Enter username"/>
+       </VBox>
+
+       <VBox styleClass="form-field">
+           <Label text="Password"
+                  styleClass="form-label"/>
+
+           <PasswordField fx:id="passwordField"
+                         styleClass="input-field"
+                         promptText="Enter password"/>
+       </VBox>
+
+       <VBox styleClass="form-field">
+           <Label text="Linked member"
+                  styleClass="form-label"/>
+
+           <ComboBox fx:id="memberComboBox"
+                     styleClass="input-field"
+                     maxWidth="Infinity"
+                     promptText="Select a member"/>
+       </VBox>
+
+       <Label fx:id="registrationErrorLabel"
+              styleClass="error-label"
+              wrapText="true"/>
+
+       <Label fx:id="registrationSuccessLabel"
+              styleClass="page-subtitle"
+              wrapText="true"/>
+
+       <Button text="Register student"
+               styleClass="button"
+               onAction="#handleRegisterStudent"/>
+   </VBox>
+
+   <VBox styleClass="card"
+         spacing="15">
+
+       <Label text="Library members"
+              styleClass="page-title"/>
+
+       <ListView fx:id="memberList"
+                 prefHeight="280"/>
+   </VBox>
 </VBox>
