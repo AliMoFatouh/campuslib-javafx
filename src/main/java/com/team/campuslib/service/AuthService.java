@@ -50,6 +50,7 @@ public class AuthService {
     }
 
     public void registerStudent(String username, String password, Long memberId) {
+        SessionManager.getInstance().requireAdmin();
         String name = username == null ? "" : username.trim();
 
         if (name.length() < 3) {
