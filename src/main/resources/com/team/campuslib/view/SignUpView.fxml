@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx/21"
+          xmlns:fx="http://javafx.com/fxml/1"
+          fx:controller="com.team.campuslib.controller.SignUpController">
+
+   <VBox styleClass="form-container"
+         alignment="CENTER"
+         maxWidth="420"
+         maxHeight="-Infinity">
+
+       <Label text="Create Student Account"
+              styleClass="page-title"/>
+
+       <Label text="Join CampusLib"
+              styleClass="page-subtitle"/>
+
+       <VBox styleClass="form-field" fillWidth="true">
+           <Label text="Full name"
+                  styleClass="form-label"/>
+
+           <TextField fx:id="fullNameField"
+                      promptText="Enter your full name"
+                      styleClass="input-field"/>
+       </VBox>
+
+       <VBox styleClass="form-field" fillWidth="true">
+           <Label text="Email"
+                  styleClass="form-label"/>
+
+           <TextField fx:id="emailField"
+                      promptText="Enter your email"
+                      styleClass="input-field"/>
+       </VBox>
+
+       <VBox styleClass="form-field" fillWidth="true">
+           <Label text="Phone"
+                  styleClass="form-label"/>
+
+           <TextField fx:id="phoneField"
+                      promptText="Enter your phone number"
+                      styleClass="input-field"/>
+       </VBox>
+
+       <VBox styleClass="form-field" fillWidth="true">
+           <Label text="Username"
+                  styleClass="form-label"/>
+
+           <TextField fx:id="usernameField"
+                      promptText="Choose a username"
+                      styleClass="input-field"/>
+       </VBox>
+
+       <VBox styleClass="form-field" fillWidth="true">
+           <Label text="Password"
+                  styleClass="form-label"/>
+
+           <PasswordField fx:id="passwordField"
+                          promptText="Choose a password"
+                          styleClass="input-field"/>
+       </VBox>
+
+       <Button text="Create account"
+               styleClass="primary-button"
+               maxWidth="Infinity"
+               defaultButton="true"
+               onAction="#handleSignUp"/>
+
+       <Button text="Back to login"
+               styleClass="secondary-button"
+               maxWidth="Infinity"
+               onAction="#handleBackToLogin"/>
+
+       <Label fx:id="errorLabel"
+              styleClass="error-label"
+              visible="false"
+              managed="false"
+              wrapText="true"
+              maxWidth="Infinity"/>
+   </VBox>
+</StackPane>

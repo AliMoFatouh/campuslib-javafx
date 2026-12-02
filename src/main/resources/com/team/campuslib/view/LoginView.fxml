@@ -50,7 +50,13 @@
                 defaultButton="true"
                 onAction="#handleLogin"/>
 
-        <Label fx:id="errorLabel"
+ 
+       <Button text="Create student account"
+               styleClass="secondary-button"
+               maxWidth="Infinity"
+               onAction="#handleShowSignUp"/>
+
+       <Label fx:id="errorLabel"
                styleClass="error-label"
                visible="false"
                managed="false"

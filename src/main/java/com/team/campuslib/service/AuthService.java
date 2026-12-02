@@ -4,9 +4,15 @@ import com.team.campuslib.model.Role;
 import com.team.campuslib.model.User;
 import com.team.campuslib.repository.RepositoryFactory;
 import com.team.campuslib.repository.UserRepository;
+import com.team.campuslib.repository.MemberRepository;
 import com.team.campuslib.util.SessionManager;
 import com.team.campuslib.util.Transactions;
 import com.team.campuslib.util.ValidationHelper;
+import com.team.campuslib.observer.DataChangePublisher;
+import com.team.campuslib.observer.DataChangeType;
+
+import java.time.LocalDate;
+import java.util.Locale;
 import com.team.campuslib.model.Member;
 
 import org.mindrot.jbcrypt.BCrypt;
@@ -91,5 +97,150 @@ public class AuthService {
             users.save(user);
             return null;
         });
+    }
+
+    public User createUser(String username, String password, Role role, Long memberId) {
+        SessionManager.getInstance().requireAdmin();
+
+        String name = username == null ? "" : username.trim();
+
+        if (name.length() < 3) {
+            throw new IllegalArgumentException(
+                    "Username must be at least 3 characters.");
+        }
+
+        if (password == null || password.length() < 6) {
+            throw new IllegalArgumentException(
+                    "Password must be at least 6 characters.");
+        }
+
+        if (role == null) {
+            throw new IllegalArgumentException("Role is required.");
+        }
+
+        String hash = BCrypt.hashpw(password, BCrypt.gensalt());
+
+        return Transactions.write(em -> {
+            UserRepository users = RepositoryFactory.createUserRepository(em);
+
+            if (users.findByUsername(name).isPresent()) {
+                throw new IllegalArgumentException(
+                        "This username is already taken.");
+            }
+
+            if (role == Role.ADMIN) {
+                if (memberId != null) {
+                    throw new IllegalArgumentException(
+                            "Admin accounts cannot be linked to a member.");
+                }
+
+                User admin = new User(name, hash, Role.ADMIN);
+                users.save(admin);
+                return admin;
+            }
+
+            if (role == Role.STUDENT) {
+                if (memberId == null) {
+                    throw new IllegalArgumentException(
+                            "A student account must be linked to a member.");
+                }
+
+                Member member = RepositoryFactory.createMemberRepository(em)
+                        .findById(memberId)
+                        .orElseThrow(() -> new IllegalArgumentException(
+                                "Member not found with ID: " + memberId));
+
+                if (!member.isActive()) {
+                    throw new IllegalArgumentException(
+                            "Cannot register a student for an inactive member.");
+                }
+
+                if (users.existsByMemberId(memberId)) {
+                    throw new IllegalArgumentException(
+                            "This member already has a user account.");
+                }
+
+                User student = new User(name, hash, Role.STUDENT);
+                student.setMemberId(memberId);
+                users.save(student);
+                return student;
+            }
+
+            throw new IllegalArgumentException("Unsupported role.");
+        });
+    }
+
+    public User signUp(
+            String fullName,
+            String email,
+            String phone,
+            String username,
+            String password
+    ) {
+        Member member = new Member(fullName, email, phone);
+
+        if (member.getFullName() != null) {
+            member.setFullName(member.getFullName().trim());
+        }
+
+        if (member.getEmail() != null) {
+            member.setEmail(member.getEmail().trim().toLowerCase(Locale.ROOT));
+        }
+
+        if (member.getPhone() != null && member.getPhone().isBlank()) {
+            member.setPhone(null);
+        } else if (member.getPhone() != null) {
+            member.setPhone(member.getPhone().trim());
+        }
+
+        String error = ValidationHelper.validateMember(member);
+        if (error != null) {
+            throw new IllegalArgumentException(error);
+        }
+
+        String name = username == null ? "" : username.trim();
+
+        if (name.length() < 3) {
+            throw new IllegalArgumentException(
+                    "Username must be at least 3 characters.");
+        }
+
+        if (password == null || password.length() < 6) {
+            throw new IllegalArgumentException(
+                    "Password must be at least 6 characters.");
+        }
+
+        String hash = BCrypt.hashpw(password, BCrypt.gensalt());
+
+        User user = Transactions.write(em -> {
+            MemberRepository members =
+                    RepositoryFactory.createMemberRepository(em);
+
+            if (members.existsByEmail(member.getEmail(), null)) {
+                throw new IllegalArgumentException(
+                        "A member with this email already exists.");
+            }
+
+            member.setRegistrationDate(LocalDate.now());
+            member.setActive(true);
+            members.save(member);
+
+            UserRepository users =
+                    RepositoryFactory.createUserRepository(em);
+
+            if (users.findByUsername(name).isPresent()) {
+                throw new IllegalArgumentException(
+                        "This username is already taken.");
+            }
+
+            User student = new User(name, hash, Role.STUDENT);
+            student.setMemberId(member.getId());
+            users.save(student);
+
+            return student;
+        });
+
+        DataChangePublisher.publish(DataChangeType.MEMBERS);
+        return user;
     }
 }

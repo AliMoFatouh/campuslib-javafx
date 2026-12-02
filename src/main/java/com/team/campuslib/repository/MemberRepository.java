@@ -4,6 +4,7 @@ import com.team.campuslib.model.Member;
 
 import jakarta.persistence.EntityManager;
 
+import java.util.Locale;
 import java.util.List;
 import java.util.Optional;
 
@@ -46,7 +47,7 @@ public class MemberRepository {
                         "SELECT COUNT(m) FROM Member m "
                                 + "WHERE LOWER(m.email) = :email AND m.id <> :id",
                         Long.class)
-                .setParameter("email", email.toLowerCase())
+                .setParameter("email", email.toLowerCase(Locale.ROOT))
                 .setParameter("id", excludeId == null ? -1L : excludeId)
                 .getSingleResult();
 

@@ -10,6 +10,7 @@ import com.team.campuslib.util.SessionManager;
 import com.team.campuslib.util.ValidationHelper;
 
 import java.time.LocalDate;
+import java.util.Locale;
 import java.util.List;
 import java.util.Optional;
 
@@ -173,7 +174,7 @@ public class MemberService {
         }
 
         if (member.getEmail() != null) {
-            member.setEmail(member.getEmail().trim().toLowerCase());
+            member.setEmail(member.getEmail().trim().toLowerCase(Locale.ROOT));
         }
 
         String phone = member.getPhone();

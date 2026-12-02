@@ -172,9 +172,15 @@ public class LoanService {
     }
 
     public int markOverdueLoans() {
-        return Transactions.write(em ->
+        int overdueCount = Transactions.write(em ->
                 RepositoryFactory.createLoanRepository(em)
                         .markOverdue(LocalDate.now()));
+
+        if (overdueCount > 0) {
+            DataChangePublisher.publish(DataChangeType.LOANS);
+        }
+
+        return overdueCount;
     }
 
     private static List<LoanRow> toRows(List<Loan> loans) {
