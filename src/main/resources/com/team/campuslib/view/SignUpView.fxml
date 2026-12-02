@@ -41,7 +41,7 @@
        </VBox>
 
        <VBox styleClass="form-field" fillWidth="true">
-           <Label text="Phone"
+           <Label text="Phone (optional)"
                   styleClass="form-label"/>
 
            <TextField fx:id="phoneField"
