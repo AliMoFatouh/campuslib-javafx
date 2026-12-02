@@ -7,6 +7,7 @@ import com.team.campuslib.repository.UserRepository;
 import com.team.campuslib.util.SessionManager;
 import com.team.campuslib.util.Transactions;
 import com.team.campuslib.util.ValidationHelper;
+import com.team.campuslib.model.Member;
 
 import org.mindrot.jbcrypt.BCrypt;
 
@@ -55,6 +56,11 @@ public class AuthService {
                     "Password must be at least 6 characters.");
         }
 
+        if (memberId == null) {
+            throw new IllegalArgumentException(
+                    "A student account must be linked to a member.");
+        }
+
         String hash = BCrypt.hashpw(password, BCrypt.gensalt());
 
         Transactions.write(em -> {
@@ -65,10 +71,19 @@ public class AuthService {
                         "This username is already taken.");
             }
 
-            if (memberId != null && RepositoryFactory
-                    .createMemberRepository(em).findById(memberId).isEmpty()) {
+            Member member = RepositoryFactory.createMemberRepository(em)
+                    .findById(memberId)
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Member not found with ID: " + memberId));
+
+            if (!member.isActive()) {
                 throw new IllegalArgumentException(
-                        "Member not found with ID: " + memberId);
+                        "Cannot register a student for an inactive member.");
+            }
+
+            if (users.existsByMemberId(memberId)) {
+                throw new IllegalArgumentException(
+                        "This member already has a user account.");
             }
 
             User user = new User(name, hash, Role.STUDENT);
