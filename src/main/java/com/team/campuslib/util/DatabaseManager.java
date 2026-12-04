@@ -21,7 +21,6 @@ public final class DatabaseManager {
     }
 
     private static final String[] INDEX_SQL = {
-            "CREATE UNIQUE INDEX IF NOT EXISTS ux_users_username_lower ON users(lower(username))",
             "CREATE UNIQUE INDEX IF NOT EXISTS ux_users_member_id ON users(member_id)",
             "CREATE UNIQUE INDEX IF NOT EXISTS ux_members_email ON members(email)"
     };
