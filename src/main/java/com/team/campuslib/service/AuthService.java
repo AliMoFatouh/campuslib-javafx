@@ -50,6 +50,7 @@ public class AuthService {
     }
 
     public void registerStudent(String username, String password, Long memberId) {
+        SessionManager.getInstance().requireAdmin();
         String name = username == null ? "" : username.trim().toLowerCase(Locale.ROOT);
 
         if (name.length() < 3) {
@@ -177,6 +178,11 @@ public class AuthService {
             String username,
             String password
     ) {
+        if (SessionManager.getInstance().getCurrentUser() != null) {
+            throw new IllegalStateException(
+                    "Log out before creating a new account.");
+        }
+
         Member member = new Member(fullName, email, phone);
 
         if (member.getFullName() != null) {
