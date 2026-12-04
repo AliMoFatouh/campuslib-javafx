@@ -183,6 +183,13 @@ public class AuthService {
         });
     }
 
+    public java.util.Set<Long> getMemberIdsWithAccounts() {
+        SessionManager.getInstance().requireAdmin();
+        return Transactions.read(em ->
+                RepositoryFactory.createUserRepository(em)
+                        .findMemberIdsWithAccounts());
+    }
+
     public User signUp(
             String fullName,
             String email,
