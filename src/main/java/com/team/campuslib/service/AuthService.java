@@ -28,7 +28,7 @@ public class AuthService {
 
         User user = Transactions.read(em ->
                 RepositoryFactory.createUserRepository(em)
-                        .findByUsername(username.trim())
+                        .findByUsername(username.trim().toLowerCase(Locale.ROOT))
                         .orElse(null));
 
         if (user == null
@@ -50,7 +50,7 @@ public class AuthService {
     }
 
     public void registerStudent(String username, String password, Long memberId) {
-        String name = username == null ? "" : username.trim();
+        String name = username == null ? "" : username.trim().toLowerCase(Locale.ROOT);
 
         if (name.length() < 3) {
             throw new IllegalArgumentException(
@@ -102,7 +102,7 @@ public class AuthService {
     public User createUser(String username, String password, Role role, Long memberId) {
         SessionManager.getInstance().requireAdmin();
 
-        String name = username == null ? "" : username.trim();
+        String name = username == null ? "" : username.trim().toLowerCase(Locale.ROOT);
 
         if (name.length() < 3) {
             throw new IllegalArgumentException(
@@ -198,7 +198,7 @@ public class AuthService {
             throw new IllegalArgumentException(error);
         }
 
-        String name = username == null ? "" : username.trim();
+        String name = username == null ? "" : username.trim().toLowerCase(Locale.ROOT);
 
         if (name.length() < 3) {
             throw new IllegalArgumentException(
