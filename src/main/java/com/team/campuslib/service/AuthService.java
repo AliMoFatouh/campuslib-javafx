@@ -37,6 +37,18 @@ public class AuthService {
             throw new IllegalArgumentException("Invalid username or password.");
         }
 
+        if (user.getRole() == Role.STUDENT && user.getMemberId() != null) {
+            Member member = Transactions.read(em ->
+                    RepositoryFactory.createMemberRepository(em)
+                            .findById(user.getMemberId())
+                            .orElse(null));
+
+            if (member == null || !member.isActive()) {
+                throw new IllegalArgumentException(
+                        "This member account is deactivated. Please contact an administrator.");
+            }
+        }
+
         SessionManager.getInstance().login(user);
         return user;
     }
