@@ -21,6 +21,49 @@
               styleClass="page-subtitle"/>
    </VBox>
 
+    <VBox styleClass="card"
+          spacing="15">
+
+        <Label text="Add new member"
+               styleClass="page-title"/>
+
+        <VBox styleClass="form-field">
+            <Label text="Full name"
+                   styleClass="form-label"/>
+            <TextField fx:id="newNameField"
+                       styleClass="input-field"
+                       promptText="Enter full name"/>
+        </VBox>
+
+        <VBox styleClass="form-field">
+            <Label text="Email"
+                   styleClass="form-label"/>
+            <TextField fx:id="newEmailField"
+                       styleClass="input-field"
+                       promptText="name@example.com"/>
+        </VBox>
+
+        <VBox styleClass="form-field">
+            <Label text="Phone (optional)"
+                   styleClass="form-label"/>
+            <TextField fx:id="newPhoneField"
+                       styleClass="input-field"
+                       promptText="Enter phone number"/>
+        </VBox>
+
+        <Label fx:id="addMemberErrorLabel"
+               styleClass="error-label"
+               wrapText="true"/>
+
+        <Label fx:id="addMemberSuccessLabel"
+               styleClass="page-subtitle"
+               wrapText="true"/>
+
+        <Button text="Add member"
+                styleClass="button"
+                onAction="#handleAddMember"/>
+    </VBox>
+
    <VBox styleClass="card"
          spacing="15">
 
